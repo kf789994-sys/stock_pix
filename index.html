@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPix - Premium Stock Images & Photos</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+           /* --accent: #6366f1;*/
+           /* --accent-dark: #4f46e5;*/
+           --accent: rgba(18, 54, 71, 0.933);
+            --accent-dark:#0B3037;
+            --shadow: 0 10px 40px rgba(0,0,0,0.08);
+            --shadow-hover: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            line-height: 1.6; 
+            color: var(--text-primary); 
+            overflow-x: hidden;
+            background: var(--primary-bg);
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* Navbar */
+        .navbar {
+            position: fixed; top: 0; width: 100%; 
+            background: rgba(255,255,255,0.95); 
+            backdrop-filter: blur(20px); 
+            z-index: 1000; padding: 1rem 0; 
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .nav-container { 
+            display: flex; justify-content: space-between; align-items: center; 
+        }
+        .logo { 
+            font-family: 'Poppins', sans-serif; font-size: 1.8rem; font-weight: 700;
+            color: var(--accent); text-decoration: none; 
+        }
+        .nav-links { 
+            display: flex; list-style: none; gap: 2rem; 
+        }
+        .nav-links a { 
+            color: var(--text-primary); text-decoration: none; font-weight: 500; 
+            transition: color 0.3s; 
+        }
+        .nav-links a:hover { color:var(--accent-dark); }
+        .auth-buttons { display: flex; gap: 1rem; }
+        .btn { 
+            padding: 0.75rem 1.5rem; border-radius: 50px; font-weight: 600; 
+            text-decoration: none; cursor: pointer; transition: all 0.3s ease;
+            border: none; font-family: inherit;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-dark); transform: translateY(-2px); }
+        .btn-outline { background: transparent; color: var(--text-primary); border: 2px solid var(--accent); }
+        .btn-outline:hover { background: var(--accent); color: white; }
+        .hamburger { 
+            display: none; flex-direction: column; cursor: pointer; gap: 4px; 
+        }
+        .bar { width: 25px; height: 3px; background: var(--text-primary); transition: 0.3s; }
+        /* Hero */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center; 
+           /* background: linear-gradient(135deg, rgba(99,102,241,0.8), rgba(139,92,246,0.7)), 
+                        url('https://images.unsplash.com/photo-1441974231531-c6227db76b6e?ixlib=rb-4.0.3&auto=format&fit=crop&w=2071&q=80') center/cover;*/
+               background: linear-gradient(135deg, rgba(0,0,0,0.3),rgba(0,0,0,0.3)), url('https://i.pinimg.com/1200x/72/c6/8f/72c68fcefbd1b4579677d58cf26ecf7c.jpg'); background-repeat: no-repeat; background-size: cover;       
+            background-blend-mode: overlay; color: white; padding-top: 80px;
+            position: relative; overflow: hidden;
+        }
+        .hero-content { text-align: center; max-width: 800px; margin: 0 auto; animation: fadeInUp 1.2s ease; }
+        .hero h1 { 
+            font-family: 'Poppins', sans-serif; font-size: clamp(3rem, 8vw, 5rem); 
+            font-weight: 700; margin-bottom: 1rem; 
+        }
+        .hero p { font-size: 1.4rem; margin-bottom: 2rem; opacity: 0.95; }
+        .search-container { 
+            max-width: 500px; margin: 0 auto 2rem; position: relative; 
+        }
+        .search-input { 
+            width: 100%; padding: 1.25rem 6rem 1.25rem 1.5rem; border: none; 
+            border-radius: 50px; font-size: 1.1rem; box-shadow: var(--shadow);
+        }
+        .search-btn { 
+            position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); 
+            background: white; color: var(--accent); border: none; border-radius: 50%; 
+            width: 50px; height: 50px; cursor: pointer;
+        }
+
+        /* Sections */
+        section { padding: 100px 0; }
+        .section-title { 
+            font-family: 'Poppins', sans-serif; text-align: center; 
+            font-size: clamp(2.5rem, 5vw, 3.5rem); font-weight: 700; margin-bottom: 4rem;
+        }
+
+        /* Categories */
+        .categories-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+            gap: 1.5rem; 
+        }
+        .category-card { 
+            height: 300px; border-radius: 20px; overflow: hidden; 
+            position: relative; cursor: pointer; transition: all 0.4s ease;
+        }
+        .category-card::before { 
+            content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.4); 
+            opacity: 0; transition: 0.3s; 
+        }
+        .category-card:hover { transform: scale(1.05); }
+        .category-card:hover::before { opacity: 1; }
+        .category-card img { width: 100%; height: 100%; object-fit: cover; }
+        .category-overlay { 
+            position: absolute; bottom: 2rem; left: 2rem; right: 2rem; 
+            color: white; opacity: 0; transition: 0.3s; 
+        }
+        .category-card:hover .category-overlay { opacity: 1; }
+
+        /* Featured Images - Masonry */
+        .featured-masonry { 
+            column-count: 3; column-gap: 1.5rem; max-width: 1200px; margin: 0 auto; 
+        }
+        .featured-image { 
+            break-inside: avoid; margin-bottom: 1.5rem; border-radius: 16px; 
+            overflow: hidden; position: relative; cursor: pointer; transition: 0.3s;
+        }
+        .featured-image img { width: 100%; height: auto; display: block;  }
+        .featured-overlay { 
+            position: absolute; inset: 0; background: rgba(99,102,241,0.9); 
+            display: flex; align-items: center; justify-content: center; opacity: 0; 
+            color: white; transition: 0.3s;
+        }
+        .featured-image:hover .featured-overlay { opacity: 1; }
+        .featured-image:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+
+        /* Pricing */
+        .pricing-grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); 
+            gap: 2rem; 
+        }
+        .price-card { 
+            background: var(--card-bg); padding: 3rem 2rem; border-radius: 24px; 
+            text-align: center; box-shadow: var(--shadow); transition: all 0.3s ease;
+            position: relative; overflow: hidden;
+        }
+        .price-card::before { 
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; 
+            background: linear-gradient(90deg, var(--accent), #8b5cf6); 
+        }
+        .price-card.featured { border: 3px solid var(--accent); transform: scale(1.05); }
+        .price-card:hover { transform: translateY(-10px); box-shadow: var(--shadow-hover); }
+        .price-badge { background: var(--accent); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.9rem; }
+        .price-amount { font-size: 3.5rem; font-weight: 700; color: var(--accent); margin: 1rem 0; font-family: 'Poppins'; }
+        .features { list-style: none; margin: 2rem 0; }
+        .features li { padding: 0.75rem 0; border-bottom: 1px solid #f1f5f9; }
+
+        /* Testimonials Slider */
+        .testimonial-container { 
+            max-width: 800px; margin: 0 auto; position: relative; overflow: hidden; 
+        }
+        .testimonial-track { display: flex; transition: transform 0.5s ease; }
+        .testimonial-card { 
+            background: var(--card-bg); padding: 2.5rem; border-radius: 20px; 
+            box-shadow: var(--shadow); text-align: center; min-width: 100%; 
+        }
+        .testimonial-avatar { 
+            width: 80px; height: 80px; border-radius: 50%; 
+            background: linear-gradient(135deg, var(--accent), #83b6c0); 
+            margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 700; font-size: 1.5rem;
+        }
+        .stars { color: #fbbf24; font-size: 1.2rem; margin-bottom: 1rem; }
+
+        /* CTA */
+        .cta-section { 
+            background: linear-gradient(135deg, rgba(0,0,0,0.3), rgba(0,0,0,0.3)), 
+                        url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80') center/cover;
+            color: white; text-align: center; 
+        }
+
+        /* Footer */
+        .footer { background: #1e293b; color: white; text-align: center; padding: 4rem 0 1rem; }
+        .footer-links { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .footer-links a { color: #94a3b8; text-decoration: none; }
+        .social-icons { display: flex; justify-content: center; gap: 1rem; margin: 2rem 0; }
+        .social-icons a { 
+            width: 50px; height: 50px; background: rgba(255,255,255,0.1); 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            color: white; transition: all 0.3s; 
+        }
+        .social-icons a:hover { background: var(--accent); transform: translateY(-3px); }
+        .newsletter { max-width: 400px; margin: 0 auto 2rem; }
+        .newsletter input { 
+            width: 70%; padding: 1rem; border: none; border-radius: 50px 0 0 50px; 
+            font-size: 1rem; 
+        }
+        .newsletter button { 
+            padding: 1rem 2rem; border-radius: 0 50px 50px 0; background: var(--accent) ; margin-top: 20px; 
+            color: white; border: none; cursor: pointer; font-weight: 600;
+        }
+
+        /* Lightbox */
+        .lightbox { 
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); 
+            z-index: 2000; align-items: center; justify-content: center; 
+        }
+        .lightbox img { max-width: 90%; max-height: 90%; border-radius: 8px; }
+        .lightbox-close { 
+            position: absolute; top: 2rem; right: 2rem; color: white; font-size: 2.5rem; 
+            cursor: pointer; 
+        }
+
+        /* Animations */
+        @keyframes fadeInUp { 
+            from { opacity: 0; transform: translateY(40px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hamburger { display: flex; }
+            .nav-links { 
+                position: fixed; top: 80px; left: -100%; width: 100%; height: calc(100vh - 80px);
+                flex-direction: column; background: white; padding: 2rem; transition: left 0.3s; 
+                box-shadow: var(--shadow);
+            }
+            .nav-links.active { left: 0; }
+            .nav-links a, .auth-buttons { margin: 0.5rem 0; font-size: 10px; border-radius: 20px;}
+            .categories-grid { grid-template-columns: repeat(2, 1fr); }
+            .featured-masonry { column-count: 2; }
+            .pricing-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .featured-masonry { column-count: 1; }
+            .hero h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container container">
+            <a href="#hero" class="logo">Stock<span style="color: var(--accent);">Pix</span></a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#categories">Categories</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="#" class="btn btn-outline">Login</a>
+                <a href="#" class="btn btn-primary">Sign Up</a>
+            </div>
+            <div class="hamburger" id="hamburger">
+                <span class="bar"></span><span class="bar"></span><span class="bar"></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <h1>Download Stunning Stock Images for Free</h1>
+            <p>Millions of high-quality photos, videos, and graphics for your projects</p>
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search for images...">
+                <button class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            <a href="#featured" class="btn btn-primary" style="font-size: 1.2rem; padding: 1rem 2.5rem;">Explore Now</a>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section id="categories" class="reveal">
+        <div class="container">
+            <h2 class="section-title">Popular Categories</h2>
+            <div class="categories-grid">
+                <div class="category-card">
+                    <img src="https://i.pinimg.com/736x/0f/9e/27/0f9e27a0bdb75432283d037fda42646f.jpg" loading="lazy" alt="Nature">
+                    <div class="category-overlay">
+                        <h3><i class="fas fa-leaf"></i> Nature</h3>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <img src="https://i.pinimg.com/736x/b1/55/af/b155af78b8a4fe1a5361d8332e548296.jpg" loading="lazy" alt="Business">
+                    <div class="category-overlay">
+                        <h3><i class="fas fa-briefcase"></i> Business</h3>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <img src="https://i.pinimg.com/736x/93/92/f2/9392f2ed429ee85de25e9d5bd5fa122f.jpg" loading="lazy" alt="Technology">
+                    <div class="category-overlay">
+                        <h3><i class="fas fa-laptop"></i> Technology</h3>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <img src="https://i.pinimg.com/736x/38/bb/96/38bb963a9c08bc4b4894b98b9d5ff32c.jpg" loading="lazy" alt="Food">
+                    <div class="category-overlay">
+                        <h3><i class="fas fa-utensils"></i> Food</h3>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <img src="https://i.pinimg.com/736x/c2/46/95/c24695b4b307ee25546e27d903e6ddbf.jpg" loading="lazy" alt="Travel">
+                    <div class="category-overlay">
+                        <h3><i class="fas fa-plane"></i> Travel</h3>
+                    </div>
+                </div>
+                                <div class="category-card">
+                    <img src="https://i.pinimg.com/736x/08/7b/45/087b45d258ba5daaa66d46f7a8107103.jpg" loading="lazy" alt="Travel">
+                    <div class="category-overlay">
+                        <h3><i class="fas fa-plane"></i> Education</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Images -->
+    <section id="featured" class="reveal">
+        <div class="container">
+            <h2 class="section-title">Featured Images</h2>
+            <div class="featured-masonry">
+                <div class="featured-image" data-full="https://i.pinimg.com/1200x/38/eb/b5/38ebb59f61bef27e20ce1b139eff417b.jpg">
+                    <img src="https://i.pinimg.com/1200x/38/eb/b5/38ebb59f61bef27e20ce1b139eff417b.jpg" loading="lazy" alt="Featured 1">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/1200x/53/06/e0/5306e034d385c0ad576f24150d18ea52.jpg">
+                    <img src="https://i.pinimg.com/1200x/53/06/e0/5306e034d385c0ad576f24150d18ea52.jpg" loading="lazy" alt="Featured 2">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/736x/2f/f8/52/2ff852dac1081baf977a69aa412b97a5.jpg">
+                    <img src="https://i.pinimg.com/736x/2f/f8/52/2ff852dac1081baf977a69aa412b97a5.jpg" loading="lazy" alt="Featured 3">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/1200x/ff/93/98/ff9398397d741c3beb4560c87fb718e1.jpg">
+                    <img src="https://i.pinimg.com/1200x/ff/93/98/ff9398397d741c3beb4560c87fb718e1.jpg" loading="lazy" alt="Featured 4">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/736x/d6/04/ef/d604efa83a2588a4cf6f3e55ed5b9a22.jpg">
+                    <img src="https://i.pinimg.com/736x/d6/04/ef/d604efa83a2588a4cf6f3e55ed5b9a22.jpg" loading="lazy" alt="Featured 5">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/736x/f6/be/e5/f6bee5f67db03e53d1c9ff12c41ccf42.jpg">
+                    <img src="https://i.pinimg.com/736x/f6/be/e5/f6bee5f67db03e53d1c9ff12c41ccf42.jpg" loading="lazy" alt="Featured 6">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/736x/42/19/f9/4219f9548b8b61162e34dd99638ae04c.jpg">
+                    <img src="https://i.pinimg.com/736x/42/19/f9/4219f9548b8b61162e34dd99638ae04c.jpg" loading="lazy" alt="Featured 7">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/736x/f9/28/3d/f9283d975d94d63c33b800789526ff42.jpg">
+                    <img src="https://i.pinimg.com/736x/f9/28/3d/f9283d975d94d63c33b800789526ff42.jpg" loading="lazy" alt="Featured 8">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+                <div class="featured-image" data-full="https://i.pinimg.com/736x/cc/0e/c6/cc0ec678549698920af1632150a0e361.jpg">
+                    <img src="https://i.pinimg.com/736x/cc/0e/c6/cc0ec678549698920af1632150a0e361.jpg" loading="lazy" alt="Featured 9">
+                    <div class="featured-overlay">
+                        <div><i class="fas fa-download"></i> Download</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" class="reveal">
+        <div class="container">
+            <h2 class="section-title">Simple Pricing</h2>
+            <div class="pricing-grid">
+                <div class="price-card">
+                    <h3>Free</h3>
+                    <div class="price-amount">$0<span>/month</span></div>
+                    <ul class="features">
+                        <li><i class="fas fa-check"></i> 5 downloads/month</li>
+                        <li><i class="fas fa-check"></i> Low-res images</li>
+                        <li><i class="fas fa-check"></i> Basic license</li>
+                        <li><i class="fas fa-times" style="color: #ef4444;"></i> No videos</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary">Get Started</a>
+                </div>
+                <div class="price-card featured">
+                    <div class="price-badge">Most Popular</div>
+                    <h3>Pro</h3>
+                    <div class="price-amount">$9<span>/month</span></div>
+                    <ul class="features">
+                        <li><i class="fas fa-check"></i> 200 downloads/month</li>
+                        <li><i class="fas fa-check"></i> High-res images</li>
+                        <li><i class="fas fa-check"></i> Commercial license</li>
+                        <li><i class="fas fa-check"></i> Videos included</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+                <div class="price-card">
+                    <h3>Premium</h3>
+                    <div class="price-amount">$29<span>/month</span></div>
+                    <ul class="features">
+                        <li><i class="fas fa-check"></i> Unlimited downloads</li>
+                        <li><i class="fas fa-check"></i> 8K resolution</li>
+                        <li><i class="fas fa-check"></i> Exclusive content</li>
+                        <li><i class="fas fa-check"></i> API access</li>
+                    </ul>
+                    <a href="#" class="btn btn-primary">Buy Now</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="about" class="reveal">
+        <div class="container">
+            <h2 class="section-title">What Our Users Say</h2>
+            <div class="testimonial-container">
+                <div class="testimonial-track" id="testimonial-track">
+                    <div class="testimonial-card">
+                        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <div class="testimonial-avatar">JD</div>
+                        <p>"Amazing quality images! Perfect for my design projects."</p>
+                        <h4>John Doe, Designer</h4>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <div class="testimonial-avatar">SM</div>
+                        <p>"Best stock photo site I've used. Great variety and quality."</p>
+                        <h4>Sarah Mitchell, Marketer</h4>
+                    </div>
+                    <div class="testimonial-card">
+                        <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <div class="testimonial-avatar">MR</div>
+                        <p>"Unlimited downloads changed my workflow completely!"</p>
+                        <h4>Mike Roberts, Developer</h4>
+                    </div>
+                </div>
+                <button class="btn" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9);" onclick="prevTestimonial()"><i class="fas fa-chevron-left"></i></button>
+                <button class="btn" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.9);" onclick="nextTestimonial()"><i class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section  class="cta-section reveal">
+        <div class="container">
+            <h2 style="font-family: 'Poppins'; font-size: 3.5rem; margin-bottom: 1.5rem;">Start downloading amazing images today</h2>
+            <a href="#pricing" class="btn btn-primary" style="font-size: 1.2rem; padding: 1.25rem 3rem;">Join Now</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact"  class="footer">
+        <div class="container">
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Help Center</a>
+            </div>
+            <div class="newsletter">
+                <input type="email" placeholder="Subscribe to our newsletter">
+                <button>Subscribe</button>
+            </div>
+            <div class="social-icons">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+            <p>&copy; 2026 StockPix. All rights reserved. By Adwiz Tamplate.</p>
+        </div>
+    </footer>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox">
+        <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+        <img id="lightbox-img" src="" alt="Full image">
+    </div>
+
+    <script>
+        // Navbar Mobile Menu
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('nav-links');
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            navbar.style.background = window.scrollY > 50 ? 'rgba(255,255,255,0.98)' : 'rgba(255,255,255,0.95)';
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelector(anchor.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+                if (navLinks.classList.contains('active')) {
+                    navLinks.classList.remove('active');
+                    hamburger.classList.remove('active');
+                }
+            });
+        });
+
+        // Scroll reveals
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Lightbox
+        document.querySelectorAll('.featured-image').forEach(img => {
+            img.addEventListener('click', () => {
+                const fullSrc = img.dataset.full;
+                document.getElementById('lightbox-img').src = fullSrc;
+                document.getElementById('lightbox').style.display = 'flex';
+            });
+        });
+        function closeLightbox() {
+            document.getElementById('lightbox').style.display = 'none';
+        }
+
+        // Testimonial slider
+        let currentTestimonial = 0;
+        const track = document.getElementById('testimonial-track');
+        function nextTestimonial() {
+            currentTestimonial = (currentTestimonial + 1) % 3;
+            track.style.transform = `translateX(-${currentTestimonial * 100}%)`;
+        }
+        function prevTestimonial() {
+            currentTestimonial = (currentTestimonial - 1 + 3) % 3;
+            track.style.transform = `translateX(-${currentTestimonial * 100}%)`;
+        }
+        setInterval(nextTestimonial, 5000);
+
+        // Search animation
+        const searchInput = document.querySelector('.search-input');
+        searchInput.addEventListener('focus', () => {
+            searchInput.placeholder = '';
+        });
+        searchInput.addEventListener('blur', () => {
+            if (!searchInput.value) searchInput.placeholder = 'Search for images...';
+        });
+
+        // Newsletter form
+        document.querySelector('.newsletter button').addEventListener('click', () => {
+            const email = document.querySelector('.newsletter input').value;
+            if (email) {
+                alert('Thank you for subscribing!');
+                document.querySelector('.newsletter input').value = '';
+            }
+        });
+    </script>
+</body>
+</html>
